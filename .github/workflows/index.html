@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Song Studio v4 (AL MUSIC AI)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pyidaungsu", "Noto Sans Myanmar", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: #020617;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .online { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .offline { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: var(--accent);
+    }
+
+    .card-header-row .card-title {
+      margin: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      flex: 1;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #052e16;
+      flex: 1;
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .output-box {
+      background: var(--bg);
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 70px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tag-btn {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .search-wrap input {
+      padding-right: 38px;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 6px;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .project-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .project-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .project-title {
+      font-weight: 700;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .project-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tool-tile {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .tool-name {
+      font-weight: 700;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .tool-actions-mini {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .tool-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .tool-url {
+      font-size: 11px;
+      color: #7dd3fc;
+      word-break: break-all;
+      margin-top: 4px;
+    }
+
+    .link-editor-box {
+      background: var(--bg);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .link-editor-box.open {
+      display: block;
+    }
+
+    .restore-mode {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .restore-mode label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .restore-mode input[type="radio"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #0b1120;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-wrap">
+      <img
+        src="logo.png"
+        alt="AL MUSIC AI Logo"
+        class="brand-logo"
+        onerror="this.onerror=null;this.src='icon.svg';"
+      />
+      <div class="app-title">Song Studio v4</div>
+    </div>
+    <span id="netBadge" class="badge online">ONLINE</span>
+  </header>
+
+  <main>
+    <section id="tab-lyrics" class="section active">
+      <div class="card">
+        <div class="card-title">✍️ Lyrics / Idea Generator</div>
+
+        <label for="ideaTopic">သီချင်း အကြောင်းအရာ / ခံစားချက်</label>
+        <input id="ideaTopic" type="text" placeholder="ဥပမာ - ကျိုင်းတုံမနက်ခင်း၊ မိတ်ဆွေရင်း၊ လွမ်းဆွတ်ခြင်း၊ နှစ်သစ်မျှော်လင့်ချက်" />
+
+        <div class="row-2">
+          <div>
+            <label for="ideaLang">ဘာသာစကား</label>
+            <select id="ideaLang">
+              <option value="Burmese">မြန်မာ (Burmese)</option>
+              <option value="English">အင်္ဂလိပ် (English)</option>
+              <option value="Mixed (Burmese + English)">မြန်မာ + English ရောစပ်</option>
+              <option value="Chinese">တရုတ် (Chinese / Mandarin)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ideaMood">ခံစားချက် / Tone</label>
+            <select id="ideaMood">
+              <option value="Warm & Nostalgic">နွေးထွေး / လွမ်းဆွတ်ဖွယ်</option>
+              <option value="Uplifting & Energetic">အားအင်ပြည့် / တက်ကြွဖွယ်</option>
+              <option value="Deep & Emotional">နက်ရှိုင်း / ခံစားချက်ပြင်းပြ</option>
+              <option value="Chill & Story-driven">အေးဆေး / ဇာတ်လမ်းဆန်</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="generateLyricsDraft()">✨ Idea &amp; Draft ထုတ်မည်</button>
+          <button class="btn-secondary" onclick="clearLyricsDraft()">ရှင်းမည်</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 Lyrics Notepad + Suno Structure Tags</div>
+        <label for="projTitle">သီချင်း ခေါင်းစဉ်</label>
+        <input id="projTitle" type="text" placeholder="သီချင်း ခေါင်းစဉ် ထည့်ပါ..." />
+
+        <label>Suno AI Structure Tags (နှိပ်၍ ထည့်နိုင်သည်)</label>
+        <div id="structureTagBar" class="chip-group">
+          <button type="button" class="tag-btn" data-tag="[Intro]">[Intro]</button>
+          <button type="button" class="tag-btn" data-tag="[Verse 1]">[Verse 1]</button>
+          <button type="button" class="tag-btn" data-tag="[Pre-Chorus]">[Pre-Chorus]</button>
+          <button type="button" class="tag-btn" data-tag="[Chorus]">[Chorus]</button>
+          <button type="button" class="tag-btn" data-tag="[Verse 2]">[Verse 2]</button>
+          <button type="button" class="tag-btn" data-tag="[Bridge]">[Bridge]</button>
+          <button type="button" class="tag-btn" data-tag="[Guitar Solo]">[Guitar Solo]</button>
+          <button type="button" class="tag-btn" data-tag="[Outro]">[Outro]</button>
+        </div>
+
+        <label for="lyricsEditor">စာသား / Verse &amp; Chorus</label>
+        <textarea id="lyricsEditor" placeholder="[Intro]&#10;[Verse 1]&#10;...&#10;&#10;[Chorus]&#10;..."></textarea>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="copyText('lyricsEditor')">📋 Lyrics ကူးမည်</button>
+          <button class="btn-amber" onclick="exportCurrentAsTxt()">📄 .txt ထုတ်မည်</button>
+          <button class="btn-secondary" onclick="sendToPromptTab()">🎛️ Prompt Tab သို့ ပို့မည်</button>
+          <button class="btn-success" onclick="saveCurrentProject()">💾 Save Project</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-prompt" class="section">
+      <div class="card">
+        <div class="card-title">🎛️ Music Prompt Builder (Suno AI Ready)</div>
+
+        <label>Genre ရွေးချယ်ပါ (အများအပြား နှိပ်နိုင်သည်)</label>
+        <div id="genreChips" class="chip-group">
+          <span class="chip active" data-val="Acoustic Folk Pop">Acoustic Folk Pop</span>
+          <span class="chip" data-val="Country Rock">Country Rock</span>
+          <span class="chip" data-val="Soft Ballad">Soft Ballad</span>
+          <span class="chip" data-val="Indie Pop">Indie Pop</span>
+          <span class="chip" data-val="Melodic Hip-Hop">Melodic Hip-Hop</span>
+          <span class="chip" data-val="Upbeat Rock">Upbeat Rock</span>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="vocalStyle">Vocal / အသံပုံစံ</label>
+            <select id="vocalStyle">
+              <option value="Warm male vocal, clear emotional delivery">အမျိုးသားအသံ နွေးထွေးကြည်လင်</option>
+              <option value="Soft female vocal, intimate storytelling">အမျိုးသမီးအသံ ညင်သာနူးညံ့</option>
+              <option value="Rich duet vocal, harmonious">နှစ်ယောက်တွဲ သဟဇာတမျှ</option>
+              <option value="Instrumental only, no vocals">တီးလုံးသီးသန့် (Instrumental)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tempoStyle">Tempo / Pace</label>
+            <select id="tempoStyle">
+              <option value="Mid-tempo, steady groove">အလယ်အလတ် (Mid-tempo)</option>
+              <option value="Slow pace, gentle dynamics">နှေးကွေးညင်သာ (Slow)</option>
+              <option value="Upbeat, driving rhythm">မြန်ဆန်တက်ကြွ (Upbeat)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="instrumentsInput">တူရိယာ / Production Keywords</label>
+        <input id="instrumentsInput" type="text" value="fingerpicked acoustic guitar, warm bass, subtle piano, clean studio mix" />
+
+        <label for="excludeInput">Exclude / မလိုလားသော အသံများ (Optional)</label>
+        <input id="excludeInput" type="text" placeholder="ဥပမာ - harsh screaming, heavy distortion, auto-tune" />
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="buildMusicPrompt()">⚡ Style Prompt တည်ဆောက်မည်</button>
+        </div>
+
+        <label>Generated Style Prompt (Suno Style Box ထဲ ထည့်ရန်)</label>
+        <div id="promptOutput" class="output-box"></div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="copyElementText('promptOutput')">📋 Prompt ကူးမည်</button>
+          <button class="btn-amber" onclick="exportCurrentAsTxt()">📄 .txt ထုတ်မည်</button>
+          <button class="btn-success" onclick="saveCurrentProject()">💾 Save Project</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-saved" class="section">
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-title">⚡ Custom Quick Links Manager</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-secondary btn-sm" onclick="resetDefaultQuickLinks()">↺ Default</button>
+            <button type="button" class="btn-primary btn-sm" style="flex:none;" onclick="openLinkEditor()">+ Link ထည့်မည်</button>
+          </div>
+        </div>
+
+        <div id="linkEditorBox" class="link-editor-box">
+          <div class="card-title" id="linkEditorTitle" style="font-size:13.5px; margin-bottom:6px;">➕ Quick Link အသစ်ထည့်မည်</div>
+          <input type="hidden" id="editLinkId" />
+
+          <label for="linkNameInput">App / Step အမည်</label>
+          <input id="linkNameInput" type="text" placeholder="ဥပမာ - Suno AI, Lyrics Notepad, CapCut" />
+
+          <label for="linkUrlInput">URL / Link (https://...)</label>
+          <input id="linkUrlInput" type="text" placeholder="ဥပမာ - https://suno.com (Note အတွက် blank ထားနိုင်သည်)" />
+
+          <label for="linkDescInput">အကျဉ်းချုပ် မှတ်စု</label>
+          <input id="linkDescInput" type="text" placeholder="ဥပမာ - Lyrics နဲ့ Style Prompt ထည့်ပြီး သီချင်းထုတ်ရန်" />
+
+          <div class="btn-row">
+            <button type="button" class="btn-success" onclick="saveQuickLink()">💾 Link သိမ်းမည်</button>
+            <button type="button" class="btn-secondary" onclick="closeLinkEditor()">ပိတ်မည်</button>
+          </div>
+        </div>
+
+        <div id="quickLinksGrid" class="quick-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔄 JSON Backup &amp; Restore (Offline)</div>
+        <div class="tool-desc">Projects, Draft နှင့် Custom Quick Links များကို <code>.json</code> ဖိုင်အဖြစ် သိမ်းဆည်း/ပြန်လည်ထည့်သွင်းနိုင်ပါသည်။</div>
+
+        <div class="restore-mode">
+          <span>Restore ပုံစံ:</span>
+          <label><input type="radio" name="restoreMode" value="merge" checked /> ပေါင်းထည့်မည် (Merge)</label>
+          <label><input type="radio" name="restoreMode" value="replace" /> အစားထိုးမည် (Replace)</label>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-amber" onclick="exportJsonBackup()">⬇️ JSON Backup ထုတ်မည်</button>
+          <button class="btn-secondary" onclick="triggerJsonRestore()">⬆️ JSON Restore ဖွင့်မည်</button>
+          <input type="file" id="jsonRestoreInput" accept=".json,application/json" style="display:none" onchange="handleJsonFileSelect(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💾 Saved Projects (<span id="visibleCount">0</span>/<span id="savedCount">0</span>)</div>
+
+        <div class="search-wrap">
+          <input id="projectSearch" type="text" placeholder="🔍 ခေါင်းစဉ်၊ Lyrics သို့မဟုတ် Prompt ထဲမှ ရှာဖွေရန်..." oninput="renderProjects()" />
+          <button type="button" class="clear-search-btn" onclick="clearProjectSearch()">✕</button>
+        </div>
+
+        <div id="projectsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="lyrics" onclick="switchTab('lyrics')">
+      <span class="nav-icon">✍️</span>
+      <span>Lyrics / Idea</span>
+    </button>
+    <button class="nav-btn" data-tab="prompt" onclick="switchTab('prompt')">
+      <span class="nav-icon">🎛️</span>
+      <span>Prompt Builder</span>
+    </button>
+    <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')">
+      <span class="nav-icon">📂</span>
+      <span>Saved &amp; Links</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "song_studio_v1_projects";
+    const DRAFT_KEY = "song_studio_v1_draft";
+    const LINKS_KEY = "song_studio_v4_quick_links";
+
+    const DEFAULT_QUICK_LINKS = [
+      {
+        id: "ql_suno_ai",
+        name: "1. Suno AI",
+        url: "https://suno.com",
+        desc: "Lyrics နဲ့ Style Prompt ထည့်ပြီး သီချင်းထုတ်ရန်"
+      },
+      {
+        id: "ql_suno_dl",
+        name: "2. Suno Downloader",
+        url: "https://sunodownloader.com",
+        desc: "ထွက်လာသော Audio/MP3 ဖိုင်များ သိမ်းဆည်းရန်"
+      },
+      {
+        id: "ql_youtube",
+        name: "3. YouTube",
+        url: "https://m.youtube.com",
+        desc: "Reference နားထောင်ရန် / ထွက်ရှိပြီးသား တင်ရန်"
+      },
+      {
+        id: "ql_snaptube_note",
+        name: "4. SnapTube / Lyrics Note",
+        url: "",
+        desc: "ဖုန်းထဲမှ Media/Video & Lyrics Note အမြန်စီမံရန်"
+      }
+    ];
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    function updateNetBadge() {
+      const badge = document.getElementById("netBadge");
+      if (navigator.onLine) {
+        badge.textContent = "ONLINE";
+        badge.className = "badge online";
+      } else {
+        badge.textContent = "OFFLINE";
+        badge.className = "badge offline";
+      }
+    }
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+    updateNetBadge();
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1700);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+
+      if (tabName === "saved") {
+        renderQuickLinks();
+        renderProjects();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getQuickLinks() {
+      try {
+        const raw = localStorage.getItem(LINKS_KEY);
+        if (!raw) return [...DEFAULT_QUICK_LINKS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_QUICK_LINKS];
+      } catch {
+        return [...DEFAULT_QUICK_LINKS];
+      }
+    }
+
+    function saveQuickLinksList(list) {
+      localStorage.setItem(LINKS_KEY, JSON.stringify(list));
+    }
+
+    function openLinkEditor(linkId = "") {
+      const box = document.getElementById("linkEditorBox");
+      const titleEl = document.getElementById("linkEditorTitle");
+      const idEl = document.getElementById("editLinkId");
+      const nameEl = document.getElementById("linkNameInput");
+      const urlEl = document.getElementById("linkUrlInput");
+      const descEl = document.getElementById("linkDescInput");
+
+      if (linkId) {
+        const item = getQuickLinks().find(l => l.id === linkId);
+        if (!item) return;
+        titleEl.textContent = "✏️ Quick Link ပြင်ဆင်မည်";
+        idEl.value = item.id;
+        nameEl.value = item.name;
+        urlEl.value = item.url || "";
+        descEl.value = item.desc || "";
+      } else {
+        titleEl.textContent = "➕ Quick Link အသစ်ထည့်မည်";
+        idEl.value = "";
+        nameEl.value = "";
+        urlEl.value = "https://";
+        descEl.value = "";
+      }
+
+      box.classList.add("open");
+      nameEl.focus();
+    }
+
+    function closeLinkEditor() {
+      document.getElementById("linkEditorBox").classList.remove("open");
+      document.getElementById("editLinkId").value = "";
+    }
+
+    function normalizeUrl(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed || trimmed === "https://" || trimmed === "http://") return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function saveQuickLink() {
+      const idVal = document.getElementById("editLinkId").value.trim();
+      const nameVal = document.getElementById("linkNameInput").value.trim();
+      const urlVal = normalizeUrl(document.getElementById("linkUrlInput").value);
+      const descVal = document.getElementById("linkDescInput").value.trim();
+
+      if (!nameVal) {
+        return showToast("Link / App အမည် ထည့်ပါ");
+      }
+
+      const links = getQuickLinks();
+      if (idVal) {
+        const idx = links.findIndex(l => l.id === idVal);
+        if (idx !== -1) {
+          links[idx] = {
+            ...links[idx],
+            name: nameVal,
+            url: urlVal,
+            desc: descVal || "Custom workflow shortcut"
+          };
+        }
+        showToast("Quick Link ပြင်ပြီးပါပြီ");
+      } else {
+        links.push({
+          id: "ql_" + Date.now().toString() + "_" + Math.random().toString(36).slice(2, 5),
+          name: nameVal,
+          url: urlVal,
+          desc: descVal || "Custom workflow shortcut"
+        });
+        showToast("Quick Link အသစ်ထည့်ပြီးပါပြီ");
+      }
+
+      saveQuickLinksList(links);
+      closeLinkEditor();
+      renderQuickLinks();
+    }
+
+    function deleteQuickLink(id) {
+      const filtered = getQuickLinks().filter(l => l.id !== id);
+      saveQuickLinksList(filtered);
+      renderQuickLinks();
+      showToast("Quick Link ဖျက်ပြီးပါပြီ");
+    }
+
+    function resetDefaultQuickLinks() {
+      saveQuickLinksList([...DEFAULT_QUICK_LINKS]);
+      closeLinkEditor();
+      renderQuickLinks();
+      showToast("Default Quick Links ပြန်ထားပြီးပါပြီ");
+    }
+
+    function renderQuickLinks() {
+      const grid = document.getElementById("quickLinksGrid");
+      const links = getQuickLinks();
+
+      if (!links.length) {
+        grid.innerHTML = `<div class="tool-desc" style="grid-column: 1 / -1;">Quick Link မရှိသေးပါ။ "+ Link ထည့်မည်" ကို နှိပ်၍ အသစ်ထည့်နိုင်ပါသည်။</div>`;
+        return;
+      }
+
+      grid.innerHTML = links.map(item => {
+        const hasUrl = Boolean(item.url);
+        return `
+          <div class="tool-tile">
+            <div>
+              <div class="tool-top">
+                <div class="tool-name">${escapeHtml(item.name)}</div>
+                <div class="tool-actions-mini">
+                  <button type="button" class="btn-secondary btn-sm" onclick="openLinkEditor('${escapeHtml(item.id)}')">ပြင်</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="deleteQuickLink('${escapeHtml(item.id)}')">✕</button>
+                </div>
+              </div>
+              <div class="tool-desc">${escapeHtml(item.desc || "")}</div>
+              ${hasUrl ? `<div class="tool-url">${escapeHtml(item.url)}</div>` : `<div class="tool-desc" style="margin-top:4px; color:#fbbf24;">Local Note / Step Shortcut</div>`}
+            </div>
+            <div class="btn-row">
+              ${hasUrl
+                ? `<button type="button" class="btn-secondary btn-sm" onclick="copyLink('${escapeJsSingle(item.url)}')">Link ကူးမည်</button>
+                   <button type="button" class="btn-primary btn-sm" onclick="openExternal('${escapeJsSingle(item.url)}')">ဖွင့်မည်</button>`
+                : `<button type="button" class="btn-secondary btn-sm" onclick="copyWorkflowNote()">Step ကူးမည်</button>
+                   <button type="button" class="btn-success btn-sm" onclick="switchTab('lyrics')">Lyrics Note</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#structureTagBar .tag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        insertTagAtCursor(btn.dataset.tag);
+      });
+    });
+
+    function insertTagAtCursor(tag) {
+      const ta = document.getElementById("lyricsEditor");
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.slice(0, start);
+      const after = ta.value.slice(end);
+
+      const needLeadingNewline = before.length > 0 && !before.endsWith("\n");
+      const prefix = needLeadingNewline ? "\n" : "";
+      const insertion = `${prefix}${tag}\n`;
+
+      ta.value = before + insertion + after;
+      const nextPos = start + insertion.length;
+      ta.focus();
+      ta.setSelectionRange(nextPos, nextPos);
+      persistDraft();
+      showToast(`${tag} ထည့်ပြီးပါပြီ`);
+    }
+
+    document.querySelectorAll("#genreChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("active");
+        buildMusicPrompt();
+      });
+    });
+
+    function generateLyricsDraft() {
+      const topic = document.getElementById("ideaTopic").value.trim() || "မမေ့နိုင်သော အမှတ်တရများ";
+      const lang = document.getElementById("ideaLang").value;
+      const mood = document.getElementById("ideaMood").value;
+
+      const titleInput = document.getElementById("projTitle");
+      if (!titleInput.value.trim()) {
+        titleInput.value = topic;
+      }
+
+      let draft = "";
+      if (lang === "English") {
+        draft = `[Intro]
+(Soft acoustic melody)
+
+[Verse 1]
+Thinking about ${topic} tonight,
+Every little moment feels so clear,
+Soft echoes moving through the quiet air,
+Holding on to what brought us here.
+
+[Chorus]
+${topic} stays inside my heart,
+Through changing skies and passing days,
+A melody that never fades away,
+Guiding me along this winding way.
+
+[Verse 2]
+Step by step we find the truth again,
+Simple words that mean so much more,
+Every scar becomes a quiet song,
+Open wide like a brand new door.
+
+[Bridge]
+Even when the road gets steep and long,
+A quiet light is shining through.
+
+[Chorus]
+${topic} stays inside my heart,
+Through changing skies and passing days.
+
+[Outro]
+Just ${topic}... (${mood})`;
+      } else if (lang === "Chinese") {
+        draft = `[Intro]
+（轻柔前奏）
+
+[Verse 1]
+想起关于${topic}的画面，
+微风轻拂过安静的夜晚，
+那些曾经走过的足迹，
+在心里慢慢沉淀成温暖。
+
+[Chorus]
+${topic}一直在我心间，
+不管岁月如何向前走，
+这首旋律陪着我不孤单，
+唱出最真实温柔的守候。
+
+[Bridge]
+走过风雨，依然记得最初的约定。
+
+[Outro]
+关于${topic}，永远留在心底。`;
+      } else if (lang === "Mixed (Burmese + English)") {
+        draft = `[Intro]
+(Gentle acoustic start)
+
+[Verse 1]
+${topic} အကြောင်း ပြန်တွေးမိတဲ့ အချိန်၊
+Feeling every moment so deep and true,
+မနက်ခင်းလေပြည် ဖြတ်သန်းသွားတိုင်း၊
+Still holding on to the memories of you.
+
+[Chorus]
+${topic} — ရင်ထဲမှာ အမြဲရှိနေမယ်၊
+Never fade away, stay right here with me,
+အချိန်တွေ ပြောင်းလဲသွားလည်း၊
+This is where my heart is meant to be.
+
+[Bridge]
+Every step brings us closer to the dawn.
+
+[Outro]
+${topic}... (${mood})`;
+      } else {
+        draft = `[Intro]
+(ညင်သာသော တီးလုံးအစ)
+
+[Verse 1]
+"${topic}" အကြောင်း ပြန်တွေးမိတဲ့အခါ၊
+အချိန်နာရီတွေ ဖြည်းညှင်းစွာ ရွေ့လျားနေ၊
+ရင်ထဲမှာ ထင်ကျန်နေဆဲ ပုံရိပ်လေးတွေ၊
+အေးချမ်းတဲ့ ညတစ်ညမှာ ပြန်ပေါ်လာတယ်။
+
+[Chorus]
+${topic} — ရင်ခုန်သံတွေနဲ့ ထပ်တူကျနေ၊
+ဘယ်လောက်ပဲ ဝေးကွာသွားပါစေ၊
+ဒီသံစဉ်လေး ထဲမှာ အမြဲရှင်သန်နေမယ်၊
+မေ့မရတဲ့ နေ့ရက်များစွာနဲ့အတူ။
+
+[Verse 2]
+အခက်အခဲတွေ ကျော်ဖြတ်ပြီးတဲ့နောက်၊
+ပိုပြီး ခိုင်မာလာတဲ့ စိတ်အင်အားတွေ၊
+လမ်းသစ်တစ်ခုပေါ်မှာ လျှောက်လှမ်းရင်း၊
+မျှော်လင့်ချက်တွေနဲ့ ရှေ့ဆက်ကြမယ်။
+
+[Bridge]
+အလင်းရောင်လေး တစ်စွန်းတစ်စ ပေါ်လာချိန်၊
+ရင်ထဲက ယုံကြည်ချက် ပြန်လည်နိုးထလာတယ်။
+
+[Outro]
+${topic}... (${mood})`;
+      }
+
+      document.getElementById("lyricsEditor").value = draft;
+      persistDraft();
+      showToast("Structure Tag ပါ Draft ထုတ်ပြီးပါပြီ");
+    }
+
+    function clearLyricsDraft() {
+      document.getElementById("ideaTopic").value = "";
+      document.getElementById("lyricsEditor").value = "";
+      persistDraft();
+    }
+
+    function sendToPromptTab() {
+      buildMusicPrompt();
+      switchTab("prompt");
+    }
+
+    function buildMusicPrompt() {
+      const selectedGenres = Array.from(document.querySelectorAll("#genreChips .chip.active"))
+        .map(el => el.dataset.val);
+      const genreText = selectedGenres.length ? selectedGenres.join(", ") : "Acoustic Pop";
+      const vocal = document.getElementById("vocalStyle").value;
+      const tempo = document.getElementById("tempoStyle").value;
+      const instruments = document.getElementById("instrumentsInput").value.trim();
+      const exclude = document.getElementById("excludeInput").value.trim();
+      const mood = document.getElementById("ideaMood").value;
+
+      let prompt = `${genreText}, ${mood}, ${tempo}, ${vocal}`;
+      if (instruments) {
+        prompt += `, ${instruments}`;
+      }
+      if (exclude) {
+        prompt += `\nExclude: ${exclude}`;
+      }
+
+      document.getElementById("promptOutput").textContent = prompt;
+      persistDraft();
+    }
+
+    function sanitizeFilename(name) {
+      const cleaned = String(name || "song-project")
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\s+/g, "-");
+      return cleaned.slice(0, 60) || "song-project";
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename.endsWith(".txt") ? filename : `${filename}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function formatSongTxt({ title, prompt, lyrics, updatedAt }) {
+      const lines = [
+        `Title: ${title || "Untitled Song"}`,
+        updatedAt ? `Updated: ${updatedAt}` : `Exported: ${new Date().toLocaleString()}`,
+        "",
+        "=== STYLE PROMPT ===",
+        prompt || "(No prompt)",
+        "",
+        "=== LYRICS ===",
+        lyrics || "(No lyrics)",
+        ""
+      ];
+      return lines.join("\n");
+    }
+
+    function exportCurrentAsTxt() {
+      const title = document.getElementById("projTitle").value.trim()
+        || document.getElementById("ideaTopic").value.trim()
+        || "Untitled Song";
+      const lyrics = document.getElementById("lyricsEditor").value.trim();
+      const prompt = document.getElementById("promptOutput").textContent.trim();
+
+      if (!lyrics && !prompt) {
+        return showToast("ထုတ်ရန် Lyrics သို့မဟုတ် Prompt မရှိပါ");
+      }
+
+      const content = formatSongTxt({ title, prompt, lyrics });
+      downloadTextFile(`${sanitizeFilename(title)}.txt`, content);
+      showToast(".txt ဖိုင် ထုတ်ပြီးပါပြီ");
+    }
+
+    function exportProjectById(id) {
+      const proj = getProjects().find(p => p.id === id);
+      if (!proj) return;
+      const content = formatSongTxt(proj);
+      downloadTextFile(`${sanitizeFilename(proj.title)}.txt`, content);
+      showToast(`"${proj.title}.txt" ထုတ်ပြီးပါပြီ`);
+    }
+
+    function copyText(inputId) {
+      const val = document.getElementById(inputId).value;
+      if (!val.trim()) return showToast("ကူးယူရန် စာသားမရှိပါ");
+      navigator.clipboard?.writeText(val).then(() => showToast("ကူးယူပြီးပါပြီ")).catch(() => fallbackCopy(val));
+    }
+
+    function copyElementText(elId) {
+      const val = document.getElementById(elId).textContent.trim();
+      if (!val) return showToast("ကူးယူရန် Prompt မရှိပါ");
+      navigator.clipboard?.writeText(val).then(() => showToast("Prompt ကူးယူပြီးပါပြီ")).catch(() => fallbackCopy(val));
+    }
+
+    function copyLink(url) {
+      navigator.clipboard?.writeText(url).then(() => showToast("Link ကူးယူပြီးပါပြီ")).catch(() => fallbackCopy(url));
+    }
+
+    function copyWorkflowNote() {
+      const note = "Workflow: 1. Lyrics/Idea + Tags -> 2. Music Prompt Builder -> 3. Suno AI -> 4. Suno Downloader -> 5. SnapTube / YouTube / Lyrics Note";
+      navigator.clipboard?.writeText(note).then(() => showToast("Workflow မှတ်စု ကူးယူပြီးပါပြီ")).catch(() => fallbackCopy(note));
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("ကူးယူပြီးပါပြီ");
+    }
+
+    function openExternal(url) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function getProjects() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveProjectsList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function saveCurrentProject() {
+      const title = document.getElementById("projTitle").value.trim()
+        || document.getElementById("ideaTopic").value.trim()
+        || "Untitled Song";
+      const lyrics = document.getElementById("lyricsEditor").value.trim();
+      const prompt = document.getElementById("promptOutput").textContent.trim();
+
+      if (!lyrics && !prompt) {
+        return showToast("သိမ်းဆည်းရန် Lyrics သို့မဟုတ် Prompt ထည့်ပါ");
+      }
+
+      const projects = getProjects();
+      const item = {
+        id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        lyrics,
+        prompt,
+        updatedAt: new Date().toLocaleString()
+      };
+
+      projects.unshift(item);
+      saveProjectsList(projects);
+      renderProjects();
+      showToast("Project သိမ်းဆည်းပြီးပါပြီ");
+    }
+
+    function loadProject(id) {
+      const proj = getProjects().find(p => p.id === id);
+      if (!proj) return;
+      document.getElementById("projTitle").value = proj.title;
+      document.getElementById("lyricsEditor").value = proj.lyrics || "";
+      document.getElementById("promptOutput").textContent = proj.prompt || "";
+      persistDraft();
+      switchTab("lyrics");
+      showToast("Project ဖွင့်ပြီးပါပြီ");
+    }
+
+    function deleteProject(id) {
+      const filtered = getProjects().filter(p => p.id !== id);
+      saveProjectsList(filtered);
+      renderProjects();
+      showToast("ဖျက်ပြီးပါပြီ");
+    }
+
+    function clearProjectSearch() {
+      document.getElementById("projectSearch").value = "";
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const listEl = document.getElementById("projectsList");
+      const countEl = document.getElementById("savedCount");
+      const visibleEl = document.getElementById("visibleCount");
+      const query = (document.getElementById("projectSearch")?.value || "").trim().toLowerCase();
+
+      const projects = getProjects();
+      countEl.textContent = projects.length;
+
+      const filtered = query
+        ? projects.filter(p =>
+            String(p.title || "").toLowerCase().includes(query) ||
+            String(p.lyrics || "").toLowerCase().includes(query) ||
+            String(p.prompt || "").toLowerCase().includes(query)
+          )
+        : projects;
+
+      visibleEl.textContent = filtered.length;
+
+      if (!projects.length) {
+        listEl.innerHTML = `<div class="tool-desc">သိမ်းဆည်းထားသော Project မရှိသေးပါ။ Lyrics သို့မဟုတ် Prompt Tab မှ Save Project နှိပ်၍ သိမ်းနိုင်ပါသည်။</div>`;
+        return;
+      }
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="tool-desc">"${escapeHtml(query)}" နှင့် ကိုက်ညီသော Project မတွေ့ပါ။</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => `
+        <div class="project-item">
+          <div class="project-head">
+            <div class="project-title">${escapeHtml(p.title)}</div>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn-secondary" style="padding:6px 10px;" onclick="loadProject('${escapeJsSingle(p.id)}')">ဖွင့်မည်</button>
+              <button class="btn-amber" style="padding:6px 10px;" onclick="exportProjectById('${escapeJsSingle(p.id)}')">.txt</button>
+              <button class="btn-danger" style="padding:6px 10px;" onclick="deleteProject('${escapeJsSingle(p.id)}')">ဖျက်မည်</button>
+            </div>
+          </div>
+          <div class="project-meta">🕒 ${escapeHtml(p.updatedAt)}</div>
+          ${p.prompt ? `<div class="tool-desc"><strong>Prompt:</strong> ${escapeHtml(p.prompt)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        app: "Song Studio",
+        version: 4,
+        exportedAt: new Date().toISOString(),
+        draft: collectDraftObject(),
+        quickLinks: getQuickLinks(),
+        projects: getProjects()
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `song-studio-v4-backup-${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("JSON Backup ဖိုင် ထုတ်ပြီးပါပြီ");
+    }
+
+    function triggerJsonRestore() {
+      document.getElementById("jsonRestoreInput").value = "";
+      document.getElementById("jsonRestoreInput").click();
+    }
+
+    function handleJsonFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const importedProjects = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed.projects)
+              ? parsed.projects
+              : null;
+
+          if (!importedProjects) {
+            return showToast("မှန်ကန်သော JSON Backup ဖိုင် မဟုတ်ပါ");
+          }
+
+          const normalized = importedProjects
+            .filter(item => item && typeof item === "object")
+            .map((item, idx) => ({
+              id: String(item.id || (Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5))),
+              title: String(item.title || "Untitled Song"),
+              lyrics: String(item.lyrics || ""),
+              prompt: String(item.prompt || ""),
+              updatedAt: String(item.updatedAt || new Date().toLocaleString())
+            }));
+
+          const mode = document.querySelector('input[name="restoreMode"]:checked')?.value || "merge";
+
+          if (mode === "replace") {
+            saveProjectsList(normalized);
+          } else {
+            const current = getProjects();
+            const existingIds = new Set(current.map(p => p.id));
+            const uniqueNew = normalized.filter(p => !existingIds.has(p.id));
+            saveProjectsList([...uniqueNew, ...current]);
+          }
+
+          if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.quickLinks)) {
+            const cleanLinks = parsed.quickLinks
+              .filter(l => l && typeof l === "object" && l.name)
+              .map((l, i) => ({
+                id: String(l.id || ("ql_imp_" + i + "_" + Date.now())),
+                name: String(l.name),
+                url: normalizeUrl(l.url || ""),
+                desc: String(l.desc || "")
+              }));
+            if (mode === "replace") {
+              saveQuickLinksList(cleanLinks);
+            } else {
+              const curLinks = getQuickLinks();
+              const curIds = new Set(curLinks.map(l => l.id));
+              saveQuickLinksList([...curLinks, ...cleanLinks.filter(l => !curIds.has(l.id))]);
+            }
+            renderQuickLinks();
+          }
+
+          if (parsed && !Array.isArray(parsed) && parsed.draft && typeof parsed.draft === "object") {
+            applyDraftObject(parsed.draft);
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(parsed.draft));
+          }
+
+          renderProjects();
+          showToast(`JSON Restore ပြီးပါပြီ (${normalized.length} projects)`);
+        } catch {
+          showToast("JSON ဖိုင် ဖတ်၍မရပါ");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJsSingle(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function collectDraftObject() {
+      return {
+        topic: document.getElementById("ideaTopic").value,
+        lang: document.getElementById("ideaLang").value,
+        mood: document.getElementById("ideaMood").value,
+        title: document.getElementById("projTitle").value,
+        lyrics: document.getElementById("lyricsEditor").value,
+        vocal: document.getElementById("vocalStyle").value,
+        tempo: document.getElementById("tempoStyle").value,
+        instruments: document.getElementById("instrumentsInput").value,
+        exclude: document.getElementById("excludeInput").value,
+        prompt: document.getElementById("promptOutput").textContent
+      };
+    }
+
+    function persistDraft() {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraftObject()));
+    }
+
+    function applyDraftObject(d) {
+      if (!d) return buildMusicPrompt();
+      document.getElementById("ideaTopic").value = d.topic || "";
+      document.getElementById("ideaLang").value = d.lang || "Burmese";
+      document.getElementById("ideaMood").value = d.mood || "Warm & Nostalgic";
+      document.getElementById("projTitle").value = d.title || "";
+      document.getElementById("lyricsEditor").value = d.lyrics || "";
+      document.getElementById("vocalStyle").value = d.vocal || "Warm male vocal, clear emotional delivery";
+      document.getElementById("tempoStyle").value = d.tempo || "Mid-tempo, steady groove";
+      document.getElementById("instrumentsInput").value = d.instruments || "fingerpicked acoustic guitar, warm bass, subtle piano, clean studio mix";
+      document.getElementById("excludeInput").value = d.exclude || "";
+      document.getElementById("promptOutput").textContent = d.prompt || "";
+      if (!d.prompt) buildMusicPrompt();
+    }
+
+    function restoreDraft() {
+      try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        applyDraftObject(d);
+      } catch {
+        buildMusicPrompt();
+      }
+    }
+
+    ["ideaTopic", "ideaLang", "ideaMood", "projTitle", "lyricsEditor", "vocalStyle", "tempoStyle", "instrumentsInput", "excludeInput"]
+      .forEach(id => {
+        document.getElementById(id).addEventListener("input", persistDraft);
+        document.getElementById(id).addEventListener("change", persistDraft);
+      });
+
+    restoreDraft();
+    renderQuickLinks();
+    renderProjects();
+  </script>
+</body>
+</html>
